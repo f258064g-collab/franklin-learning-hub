@@ -1,0 +1,521 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Franklin Learning Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f7ff;color:#172d4d;font-family:Arial,sans-serif}
+header{background:#0755bd;color:white;text-align:center;padding:25px 12px}
+header h1{margin:0;font-size:26px}
+header p{margin-bottom:0}
+main{max-width:850px;margin:25px auto;padding:12px}
+.card{background:white;padding:22px;border-radius:15px;margin-bottom:18px;box-shadow:0 3px 12px #0001}
+h2{color:#0755bd}
+input,select,textarea{width:100%;padding:13px;margin:7px 0 16px;border:1px solid #bdc9d8;border-radius:8px;font-size:16px;background:white}
+textarea{min-height:130px}
+button{background:#0755bd;color:white;border:0;padding:13px 18px;border-radius:8px;font-size:16px;margin:5px 3px;cursor:pointer}
+button.secondary{background:#63758a}
+button.option{background:#eaf2ff;color:#17365e;border:1px solid #cbdcf5}
+button.option.selected{background:#b9d7ff;border:2px solid #0755bd}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+.grid button{margin:0}
+.hidden{display:none}
+.small{font-size:13px;color:#61738a}
+hr{border:0;border-top:1px solid #e0e8f2;margin:20px 0}
+</style>
+</head>
+<body>
+
+<header>
+<h1>FRANKLIN LEARNING HUB</h1>
+<p>Learn Today. Lead Tomorrow.</p>
+</header>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="card">
+<h2>Welcome to Franklin Learning Hub</h2>
+<p>Your journey to better learning starts here.</p>
+<p>Choose your class, study your subjects and test your knowledge.</p>
+<button onclick="show('levels')">Start Learning</button>
+<button onclick="openQuizArea()">Quizzes</button>
+<button onclick="openResults()">Results</button>
+<button onclick="show('login')">Login</button>
+</section>
+
+<!-- LOGIN -->
+<section id="login" class="card hidden">
+<h2>Login</h2>
+<p>Choose how you want to enter.</p>
+<button onclick="show('studentLogin')">Student Login</button>
+<button onclick="show('adminLogin')">Administrator Login</button>
+<button class="secondary" onclick="show('home')">Back Home</button>
+</section>
+
+<!-- STUDENT LOGIN -->
+<section id="studentLogin" class="card hidden">
+<h2>Student Login</h2>
+<label>Your name</label>
+<input id="studentName" placeholder="Enter your name">
+<button onclick="studentEnter()">Enter Student Area</button>
+<button class="secondary" onclick="show('login')">Back</button>
+</section>
+
+<!-- ADMIN LOGIN -->
+<section id="adminLogin" class="card hidden">
+<h2>Administrator Login</h2>
+<p id="adminMessage">Create your administrator password.</p>
+<input id="adminPassword" type="password" placeholder="Administrator password">
+<button onclick="adminEnter()">Continue</button>
+<button class="secondary" onclick="show('login')">Back</button>
+<p class="small">This is a local demo login. It is not secure online authentication.</p>
+</section>
+
+<!-- LEVELS -->
+<section id="levels" class="card hidden">
+<h2>Choose Your School Level</h2>
+<button onclick="chooseLevel('JSS')">Junior Secondary School</button>
+<button onclick="chooseLevel('SSS')">Senior Secondary School</button>
+<button class="secondary" onclick="show('home')">Back Home</button>
+</section>
+
+<!-- CLASSES -->
+<section id="classes" class="card hidden">
+<h2>Choose Your Class</h2>
+<div id="classButtons" class="grid"></div>
+<button class="secondary" onclick="show('levels')">Back</button>
+</section>
+
+<!-- SUBJECTS -->
+<section id="subjectsPage" class="card hidden">
+<h2 id="subjectHeading">Choose Subjects</h2>
+<p>Select the subjects you want to study.</p>
+<div id="subjectButtons" class="grid"></div>
+<p id="subjectCount">0 selected</p>
+<button onclick="saveSubjects()">Continue to My Dashboard</button>
+<button class="secondary" onclick="show('classes')">Back</button>
+</section>
+
+<!-- STUDENT DASHBOARD -->
+<section id="studentDashboard" class="card hidden">
+<h2>Student Dashboard</h2>
+<p id="studentWelcome"></p>
+<h3>My Subjects</h3>
+<div id="dashboardSubjects" class="grid"></div>
+<hr>
+<button onclick="openQuizArea()">Quizzes</button>
+<button onclick="openResults()">My Results</button>
+<button onclick="show('subjectsPage')">Change Subjects</button>
+<button class="secondary" onclick="show('home')">Home</button>
+</section>
+
+<!-- STUDY -->
+<section id="study" class="card hidden">
+<h2 id="studyHeading">Study Area</h2>
+<div id="lessonList"></div>
+<button class="secondary" onclick="show('studentDashboard')">Back to Dashboard</button>
+</section>
+
+<!-- LESSON READER -->
+<section id="lessonReader" class="card hidden">
+<h2 id="readerTitle"></h2>
+<div id="readerContent"></div>
+<button onclick="startLessonQuiz()">Take Lesson Quiz</button>
+<button class="secondary" onclick="show('study')">Back to Lessons</button>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="card hidden">
+<h2 id="quizHeading">Quiz</h2>
+<div id="quizQuestion"></div>
+<div id="quizOptions"></div>
+<button id="nextQuestion" onclick="nextQuizQuestion()">Next Question</button>
+<button class="secondary" onclick="show('studentDashboard')">Exit Quiz</button>
+</section>
+
+<!-- QUIZ RESULT -->
+<section id="quizResult" class="card hidden">
+<h2>Quiz Result</h2>
+<h3 id="scoreText"></h3>
+<div id="answerReview"></div>
+<button onclick="retryQuiz()">Try Again</button>
+<button onclick="show('studentDashboard')">Dashboard</button>
+</section>
+
+<!-- RESULTS -->
+<section id="resultsPage" class="card hidden">
+<h2>My Results</h2>
+<div id="resultsList"></div>
+<button class="secondary" onclick="show('home')">Home</button>
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<section id="adminDashboard" class="card hidden">
+<h2>Administrator Dashboard</h2>
+<p>Welcome, Administrator.</p>
+<button onclick="show('addLesson')">Add Lesson</button>
+<button onclick="show('addQuestion')">Add Quiz Question</button>
+<button onclick="show('manageLessons')">View Lessons</button>
+<button class="secondary" onclick="show('home')">Home</button>
+</section>
+
+<!-- ADD LESSON -->
+<section id="addLesson" class="card hidden">
+<h2>Add a Lesson</h2>
+<label>Class</label>
+<select id="lessonClass">
+<option>JSS1</option><option>JSS2</option><option>JSS3</option>
+<option>SS1</option><option>SS2</option><option>SS3</option>
+</select>
+<label>Subject</label>
+<input id="lessonSubject" placeholder="Example: Mathematics">
+<label>Term</label>
+<select id="lessonTerm">
+<option>First Term</option><option>Second Term</option><option>Third Term</option>
+</select>
+<label>Lesson title</label>
+<input id="lessonTitle" placeholder="Enter lesson title">
+<label>Lesson content</label>
+<textarea id="lessonContent" placeholder="Write the lesson here"></textarea>
+<button onclick="saveLesson()">Save Lesson</button>
+<button class="secondary" onclick="show('adminDashboard')">Back</button>
+</section>
+
+<!-- ADD QUESTION -->
+<section id="addQuestion" class="card hidden">
+<h2>Add Quiz Question</h2>
+<label>Class</label>
+<select id="questionClass">
+<option>JSS1</option><option>JSS2</option><option>JSS3</option>
+<option>SS1</option><option>SS2</option><option>SS3</option>
+</select>
+<label>Subject</label>
+<input id="questionSubject" placeholder="Example: Mathematics">
+<label>Question</label>
+<textarea id="questionText" placeholder="Write the question"></textarea>
+<label>Option A</label><input id="optA" placeholder="Option A">
+<label>Option B</label><input id="optB" placeholder="Option B">
+<label>Option C</label><input id="optC" placeholder="Option C">
+<label>Option D</label><input id="optD" placeholder="Option D">
+<label>Correct answer</label>
+<select id="correctAnswer">
+<option value="0">A</option><option value="1">B</option>
+<option value="2">C</option><option value="3">D</option>
+</select>
+<label>Explanation</label>
+<textarea id="questionExplanation" placeholder="Explain the correct answer"></textarea>
+<button onclick="saveQuestion()">Save Question</button>
+<button class="secondary" onclick="show('adminDashboard')">Back</button>
+</section>
+
+<!-- MANAGE LESSONS -->
+<section id="manageLessons" class="card hidden">
+<h2>Saved Lessons</h2>
+<div id="adminLessonList"></div>
+<button class="secondary" onclick="show('adminDashboard')">Back</button>
+</section>
+
+</main>
+
+<script>
+const subjectData={
+JSS1:["English Studies","Mathematics","Basic Science","Basic Technology","Social Studies","Agricultural Science","Civic Education","Business Studies","Computer Studies","Physical and Health Education"],
+JSS2:["English Studies","Mathematics","Basic Science","Basic Technology","Social Studies","Agricultural Science","Civic Education","Business Studies","Computer Studies","Physical and Health Education"],
+JSS3:["English Studies","Mathematics","Basic Science","Basic Technology","Social Studies","Agricultural Science","Civic Education","Business Studies","Computer Studies","Physical and Health Education"],
+SS1:["English Language","General Mathematics","Biology","Chemistry","Physics","Economics","Geography","Government","Literature in English","Agricultural Science","Commerce","Accounting"],
+SS2:["English Language","General Mathematics","Biology","Chemistry","Physics","Economics","Geography","Government","Literature in English","Agricultural Science","Commerce","Accounting"],
+SS3:["English Language","General Mathematics","Biology","Chemistry","Physics","Economics","Geography","Government","Literature in English","Agricultural Science","Commerce","Accounting"]
+};
+
+let currentClass="";
+let selectedSubjects=[];
+let currentStudent=localStorage.getItem("flh_student")||"";
+let lessons=JSON.parse(localStorage.getItem("flh_lessons")||"[]");
+let questions=JSON.parse(localStorage.getItem("flh_questions")||"[]");
+let results=JSON.parse(localStorage.getItem("flh_results")||"[]");
+let currentLesson=null;
+let activeQuestions=[];
+let questionIndex=0;
+let userAnswers=[];
+let lastQuiz=[];
+
+function show(id){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ window.scrollTo(0,0);
+}
+
+function studentEnter(){
+ const name=document.getElementById("studentName").value.trim();
+ if(!name){alert("Enter your name first.");return}
+ currentStudent=name;
+ localStorage.setItem("flh_student",name);
+ document.getElementById("studentWelcome").textContent="Welcome, "+name+"!";
+ show("studentDashboard");
+}
+
+function adminEnter(){
+ const password=document.getElementById("adminPassword").value;
+ if(!password){alert("Enter a password.");return}
+ const saved=localStorage.getItem("flh_admin_password");
+ if(!saved){
+  if(password.length<10){alert("Choose a password with at least 10 characters.");return}
+  localStorage.setItem("flh_admin_password",password);
+  alert("Administrator password created. Keep it private.");
+  document.getElementById("adminPassword").value="";
+  show("adminDashboard");
+ }else if(password===saved){
+  document.getElementById("adminPassword").value="";
+  show("adminDashboard");
+ }else{
+  alert("Incorrect administrator password.");
+ }
+}
+
+function chooseLevel(level){
+ const box=document.getElementById("classButtons");
+ box.innerHTML="";
+ ["1","2","3"].forEach(n=>{
+  let c=level+n;
+  let b=document.createElement("button");
+  b.textContent=c;
+  b.onclick=()=>chooseClass(c);
+  box.appendChild(b);
+ });
+ show("classes");
+}
+
+function chooseClass(c){
+ currentClass=c;
+ selectedSubjects=[];
+ document.getElementById("subjectHeading").textContent="Choose Subjects - "+c;
+ const box=document.getElementById("subjectButtons");
+ box.innerHTML="";
+ subjectData[c].forEach(s=>{
+  const b=document.createElement("button");
+  b.className="option";
+  b.textContent=s;
+  b.onclick=()=>{
+   if(selectedSubjects.includes(s)){
+    selectedSubjects=selectedSubjects.filter(x=>x!==s);
+    b.classList.remove("selected");
+   }else{
+    selectedSubjects.push(s);
+    b.classList.add("selected");
+   }
+   document.getElementById("subjectCount").textContent=selectedSubjects.length+" selected";
+  };
+  box.appendChild(b);
+ });
+ show("subjectsPage");
+}
+
+function saveSubjects(){
+ if(!selectedSubjects.length){alert("Select at least one subject.");return}
+ localStorage.setItem("flh_class",currentClass);
+ localStorage.setItem("flh_subjects",JSON.stringify(selectedSubjects));
+ renderDashboard();
+ show("studentDashboard");
+}
+
+function renderDashboard(){
+ const c=localStorage.getItem("flh_class")||"";
+ const subjects=JSON.parse(localStorage.getItem("flh_subjects")||"[]");
+ document.getElementById("studentWelcome").textContent=
+ "Welcome, "+(currentStudent||"Student")+"! Class: "+c;
+ const box=document.getElementById("dashboardSubjects");
+ box.innerHTML="";
+ subjects.forEach(s=>{
+  const b=document.createElement("button");
+  b.textContent=s;
+  b.onclick=()=>openStudy(s);
+  box.appendChild(b);
+ });
+}
+
+function openStudy(subject){
+ document.getElementById("studyHeading").textContent=subject+" - "+localStorage.getItem("flh_class");
+ const c=localStorage.getItem("flh_class");
+ const list=lessons.filter(l=>l.className===c&&l.subject.toLowerCase()===subject.toLowerCase());
+ const box=document.getElementById("lessonList");
+ box.innerHTML="";
+ if(!list.length){
+  box.innerHTML="<p>No lesson has been added for this subject yet. Check again later.</p>";
+ }else{
+  list.forEach(l=>{
+   const b=document.createElement("button");
+   b.className="option";
+   b.textContent=l.term+" - "+l.title;
+   b.onclick=()=>readLesson(l);
+   box.appendChild(b);
+  });
+ }
+ show("study");
+}
+
+function readLesson(l){
+ currentLesson=l;
+ document.getElementById("readerTitle").textContent=l.title;
+ document.getElementById("readerContent").textContent=l.content;
+ show("lessonReader");
+}
+
+function saveLesson(){
+ const l={
+ className:document.getElementById("lessonClass").value,
+ subject:document.getElementById("lessonSubject").value.trim(),
+ term:document.getElementById("lessonTerm").value,
+ title:document.getElementById("lessonTitle").value.trim(),
+ content:document.getElementById("lessonContent").value.trim()
+ };
+ if(!l.subject||!l.title||!l.content){alert("Complete all lesson fields.");return}
+ lessons.push(l);
+ localStorage.setItem("flh_lessons",JSON.stringify(lessons));
+ alert("Lesson saved successfully!");
+ document.getElementById("lessonSubject").value="";
+ document.getElementById("lessonTitle").value="";
+ document.getElementById("lessonContent").value="";
+}
+
+function saveQuestion(){
+ const q={
+ className:document.getElementById("questionClass").value,
+ subject:document.getElementById("questionSubject").value.trim(),
+ question:document.getElementById("questionText").value.trim(),
+ options:["optA","optB","optC","optD"].map(id=>document.getElementById(id).value.trim()),
+ answer:Number(document.getElementById("correctAnswer").value),
+ explanation:document.getElementById("questionExplanation").value.trim()
+ };
+ if(!q.subject||!q.question||q.options.some(x=>!x)){
+  alert("Complete the question and all four options.");return;
+ }
+ questions.push(q);
+ localStorage.setItem("flh_questions",JSON.stringify(questions));
+ alert("Question saved successfully!");
+ ["questionSubject","questionText","optA","optB","optC","optD","questionExplanation"].forEach(id=>document.getElementById(id).value="");
+}
+
+function startLessonQuiz(){
+ if(!currentLesson){alert("Open a lesson first.");return}
+ activeQuestions=questions.filter(q=>
+ q.className===currentLesson.className &&
+ q.subject.toLowerCase()===currentLesson.subject.toLowerCase()
+ );
+ if(!activeQuestions.length){
+  alert("There are no quiz questions for this subject yet. The administrator can add them.");
+  return;
+ }
+ beginQuiz(activeQuestions);
+}
+
+function openQuizArea(){
+ const c=localStorage.getItem("flh_class");
+ const s=JSON.parse(localStorage.getItem("flh_subjects")||"[]");
+ if(!c||!s.length){alert("Log in as a student and select your subjects first.");show("login");return}
+ const available=questions.filter(q=>q.className===c&&s.some(x=>x.toLowerCase()===q.subject.toLowerCase()));
+ if(!available.length){alert("No quizzes are available yet. Your administrator can add quiz questions.");return}
+ beginQuiz(available);
+}
+
+function beginQuiz(qs){
+ activeQuestions=qs;
+ questionIndex=0;
+ userAnswers=[];
+ show("quiz");
+ displayQuestion();
+}
+
+function displayQuestion(){
+ const q=activeQuestions[questionIndex];
+ document.getElementById("quizHeading").textContent="Question "+(questionIndex+1)+" of "+activeQuestions.length;
+ document.getElementById("quizQuestion").textContent=q.question;
+ const box=document.getElementById("quizOptions");
+ box.innerHTML="";
+ q.options.forEach((o,i)=>{
+  const b=document.createElement("button");
+  b.className="option";
+  b.textContent=String.fromCharCode(65+i)+". "+o;
+  b.onclick=()=>{
+   userAnswers[questionIndex]=i;
+   [...box.children].forEach(x=>x.classList.remove("selected"));
+   b.classList.add("selected");
+  };
+  box.appendChild(b);
+ });
+ document.getElementById("nextQuestion").textContent=
+ questionIndex===activeQuestions.length-1?"Finish Quiz":"Next Question";
+}
+
+function nextQuizQuestion(){
+ if(userAnswers[questionIndex]===undefined){alert("Choose an answer first.");return}
+ if(questionIndex<activeQuestions.length-1){
+  questionIndex++;
+  displayQuestion();
+ }else finishQuiz();
+}
+
+function finishQuiz(){
+ let score=0;
+ activeQuestions.forEach((q,i)=>{if(userAnswers[i]===q.answer)score++});
+ lastQuiz=activeQuestions.map((q,i)=>({q,chosen:userAnswers[i]}));
+ results.push({student:currentStudent||"Student",score,total:activeQuestions.length,date:new Date().toLocaleString()});
+ localStorage.setItem("flh_results",JSON.stringify(results));
+ document.getElementById("scoreText").textContent="You scored "+score+" out of "+activeQuestions.length;
+ const box=document.getElementById("answerReview");
+ box.innerHTML="";
+ lastQuiz.forEach((x,i)=>{
+  const div=document.createElement("div");
+  div.className="card";
+  div.innerHTML="<b>"+(i+1)+". "+escapeHTML(x.q.question)+"</b><p>Your answer: "+escapeHTML(x.q.options[x.chosen])+"</p><p>Correct answer: "+escapeHTML(x.q.options[x.q.answer])+"</p><p>Explanation: "+escapeHTML(x.q.explanation||"No explanation provided.")+"</p>";
+  box.appendChild(div);
+ });
+ show("quizResult");
+}
+
+function retryQuiz(){
+ beginQuiz(activeQuestions);
+}
+
+function openResults(){
+ const box=document.getElementById("resultsList");
+ box.innerHTML="";
+ const mine=results.filter(r=>!currentStudent||r.student===currentStudent);
+ if(!mine.length)box.textContent="No quiz results yet.";
+ mine.forEach(r=>{
+  const p=document.createElement("p");
+  p.textContent=r.student+" — "+r.score+"/"+r.total+" — "+r.date;
+  box.appendChild(p);
+ });
+ show("resultsPage");
+}
+
+function manageLessons(){
+ const box=document.getElementById("adminLessonList");
+ box.innerHTML="";
+ if(!lessons.length)box.textContent="No lessons have been added yet.";
+ lessons.forEach(l=>{
+  const p=document.createElement("p");
+  p.textContent=l.className+" | "+l.subject+" | "+l.title;
+  box.appendChild(p);
+ });
+ show("manageLessons");
+}
+
+document.querySelector('[onclick="show(\'manageLessons\')"]').onclick=manageLessons;
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+renderDashboard();
+document.getElementById("adminMessage").textContent=
+ localStorage.getItem("flh_admin_password")
+ ?"Enter your administrator password."
+ :"Create your administrator password (minimum 10 characters).";
+</script>
+</body>
+</html>
